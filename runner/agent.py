@@ -310,12 +310,14 @@ def main() -> int:
         time.sleep(TICK_SEC)
 
 
-if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except RunnerError as e:
-        print(f"멈춤: {e}", file=sys.stderr)
-        raise SystemExit(2) from e
+# 진입점은 **파일 맨 끝**에 있어야 한다 (아래로 옮겼다).
+# 2026-08-11 실측 사고: 발행 함수들을 파일 끝에 덧붙였더니 이 블록보다 뒤에
+# 정의됐고, 직접 실행하면 main()이 아직 없는 이름을 불러 NameError로 죽었다.
+# **테스트는 전부 통과했다** — import 경로에서는 파일 전체가 실행되고 __name__이
+# "__main__"이 아니라 이 블록을 건너뛰기 때문이다.
+# 이제 test_agent.py의 TestItActuallyRuns가 (a) 조립된 dist를 진짜 프로세스로
+# 띄우고 (b) 진입점 뒤에 def/class가 없는지 본다. 재현 실험에서 잡은 것은 (b)다
+# — `--help`는 argparse가 main() 전에 빠져나가 이 결함을 통과시킨다.
 
 
 # ── 발행 (되돌릴 수 없는 동작) ────────────────────────────────
@@ -440,3 +442,11 @@ def publish_tick(client, ident: dict, *, now: datetime | None = None,
         finish(client, ap["id"], post_id=post_id, now=now)
         lines.append(f"{plan['platform']}에 올림 — {post_id}")
     return lines
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except RunnerError as e:
+        print(f"멈춤: {e}", file=sys.stderr)
+        raise SystemExit(2) from e
