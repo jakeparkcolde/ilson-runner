@@ -1,0 +1,2 @@
+이 디렉터리는 runner/build.py 산출물이다. 직접 고치지 말 것 —
+정본은 _shared/tools 와 orchestrator 이고, 여기 고친 것은 다음 빌드에 지워진다.
